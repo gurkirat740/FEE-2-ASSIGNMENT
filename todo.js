@@ -1,93 +1,199 @@
-(function(){
-    const todos=[];
-    const todocontainer=document.getElementsByClassName("todo")[0];
-    // console.log(todocontainer);
-    const inputtask=document.createElement("input");
-    inputtask.placeholder="Enter Task..."
-    inputtask.type="text";
-    const addbtn=document.createElement("button");
-    addbtn.textContent="ADD";
-    const todolist=document.createElement("div");
-    todolist.style.border="2px solid black"; 
-    todocontainer.append(inputtask,addbtn,todolist);
-    function rendertask(task){
-        const todoitem=document.createElement("div");
-        todoitem.style.border="2px solid red";
-        todoitem.style.margin="10px"
-        const p=document.createElement("p");
-        p.textContent=task;
-        const deletebtn=document.createElement("button");
-        deletebtn.textContent="Delete";
-        const editbtn=document.createElement("button");
-        editbtn.textContent="Edit";
-        const completebtn=document.createElement("button");
-        completebtn.textContent="Completed";
-        var edit=true;
+const style = document.createElement("style");
 
-        completebtn.addEventListener("click",function(){
-            todoitem.style.backgroundColor="green";
-            completebtn.style.visibility="hidden";
-        })
+style.textContent = `
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
 
-        editbtn.addEventListener("click",function(){
-            if(edit){
-                edit=false;
-                const editinput=document.createElement("input");
-            editinput.type="text";
-            const oldtask=p.textContent;
-            editinput.value=oldtask;
-            
-            const savebtn=document.createElement("button");
-            savebtn.textContent="Save";
-            todoitem.prepend(editinput,savebtn);
-            editinput.focus();
-            function savetask(){
-                
-                const updatedtask=editinput.value;
-                const index=todos.indexOf(task);
-                todos[index]=updatedtask;
-                
-                p.textContent=updatedtask;
-                todoitem.style.backgroundColor="white";
-                edit=true;
-                editinput.remove();
-                completebtn.style.visibility="visible";
-                savebtn.remove();
-            
-            }
-            savebtn.addEventListener("click",savetask)
-            editinput.addEventListener("keydown",function(e){
-                if(e.key==="Enter"){
-                    savetask();
-                }
-            })
-            }
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+}
 
-        })
-        deletebtn.addEventListener("click",function(){
-            const index=todos.indexOf(task);
-            todos.splice(index,1);
-            todoitem.remove();
-        })
-        todoitem.append(p,deletebtn,editbtn,completebtn);
-        todolist.prepend(todoitem);
-    }
-    function addtodo(){
-        const task=inputtask.value;
-        if(!task){
-            return;
+.container{
+    width:400px;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.inputBox{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:12px;
+    border:2px solid #ddd;
+    border-radius:8px;
+    font-size:16px;
+}
+
+button{
+    padding:12px 18px;
+    border:none;
+    border-radius:8px;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#388E3C;
+}
+
+ul{
+    list-style:none;
+    margin-top:20px;
+}
+
+li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f5f5f5;
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+}
+
+.task{
+    flex:1;
+    cursor:pointer;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.delete{
+    background:red;
+    padding:8px 12px;
+}
+
+.delete:hover{
+    background:darkred;
+}
+`;
+
+document.head.appendChild(style);
+
+// ---------- HTML ----------
+
+const container = document.createElement("div");
+container.className = "container";
+
+const title = document.createElement("h1");
+title.innerText = "📝 Todo App";
+
+const inputBox = document.createElement("div");
+inputBox.className = "inputBox";
+
+const input = document.createElement("input");
+input.placeholder = "Enter Task";
+
+const addBtn = document.createElement("button");
+addBtn.innerText = "Add";
+
+const list = document.createElement("ul");
+
+inputBox.append(input, addBtn);
+container.append(title, inputBox, list);
+document.body.appendChild(container);
+
+// ---------- Local Storage ----------
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function displayTasks(){
+
+    list.innerHTML = "";
+
+    tasks.forEach((task,index)=>{
+
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.className = "task";
+        span.innerText = task.text;
+
+        if(task.done){
+            span.classList.add("completed");
         }
-        todos.unshift(task);
-        console.log(todos);
-        rendertask(task);
-        inputtask.value="";
-        inputtask.focus();
+
+        span.onclick = ()=>{
+
+            tasks[index].done = !tasks[index].done;
+            saveTasks();
+            displayTasks();
+
+        };
+
+        const del = document.createElement("button");
+        del.innerText = "Delete";
+        del.className = "delete";
+
+        del.onclick = ()=>{
+
+            tasks.splice(index,1);
+            saveTasks();
+            displayTasks();
+
+        };
+
+        li.append(span,del);
+        list.appendChild(li);
+
+    });
+
+}
+
+function addTask(){
+
+    const text = input.value.trim();
+
+    if(text===""){
+        alert("Please enter a task.");
+        return;
     }
-    addbtn.addEventListener("click",addtodo)
-    inputtask.addEventListener("keydown",function(e){
-        // console.log(e);
-        if(e.key==="Enter"){
-            addtodo();
-        }
-    })
-})()
+
+    tasks.push({
+        text:text,
+        done:false
+    });
+
+    saveTasks();
+    displayTasks();
+
+    input.value="";
+}
+
+addBtn.onclick = addTask;
+
+input.addEventListener("keypress",(e)=>{
+
+    if(e.key==="Enter"){
+        addTask();
+    }
+
+});
+
+displayTasks();
